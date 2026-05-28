@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE BACKROOMS // DOSSIER M.E.G.</title>
+<meta name="description" content="Archives classifiées du Major Explorer Group. Explore les niveaux, les entités et établis ta fiche de survivant dans les Backrooms.">
+<meta name="theme-color" content="#0A0A0A">
+<meta property="og:title" content="THE BACKROOMS // DOSSIER M.E.G.">
+<meta property="og:description" content="Si tu n'es pas prudent et que tu no-clip hors de la réalité... Archives du Major Explorer Group.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0A'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none' stroke='%23E8D44D' stroke-width='2'/%3E%3Cline x1='6' y1='16' x2='26' y2='16' stroke='%23E8D44D' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,800;0,900;1,500&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0A0A0A;
+    --void-2:#101010;
+    --panel:#141310;
+    --yellow:#E8D44D;
+    --yellow-deep:#b5a02e;
+    --yellow-dim:rgba(232,212,77,.12);
+    --beige:#D4CFC0;
+    --steel:#7A8489;
+    --bone:#EDE9DC;
+    --carpet:#5a4f24;
+    --line:rgba(212,207,192,.10);
+    --danger:#cf6a3c;
+    --mono:'JetBrains Mono',monospace;
+    --disp:'Archivo',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--void);
+    color:var(--bone);
+    font-family:var(--mono);
+    font-weight:300;
+    line-height:1.7;
+    overflow-x:hidden;
+    cursor:default;
+  }
+  ::selection{background:var(--yellow);color:#000}
+
+  /* ---------- overlays atmosphère ---------- */
+  .grain{
+    position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grainShift .4s steps(3) infinite;
+  }
+  @keyframes grainShift{
+    0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}100%{transform:translate(0,0)}
+  }
+  .vignette{
+    position:fixed;inset:0;z-index:8000;pointer-events:none;
+    background:radial-gradient(120% 120% at 50% 40%,transparent 40%,rgba(0,0,0,.55) 100%);
+  }
+  .scanlines{
+    position:fixed;inset:0;z-index:8001;pointer-events:none;opacity:.35;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0px,rgba(0,0,0,0) 2px,rgba(0,0,0,.18) 3px,rgba(0,0,0,0) 4px);
+  }
+
+  /* ---------- nav ---------- */
+  header.nav{
+    position:fixed;top:0;left:0;right:0;z-index:7000;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:16px 28px;
+    background:linear-gradient(180deg,rgba(10,10,10,.92),rgba(10,10,10,0));
+    backdrop-filter:blur(2px);
+  }
+  .brand{font-family:var(--disp);font-weight:900;letter-spacing:.18em;font-size:14px;color:var(--yellow);text-transform:uppercase;display:flex;gap:10px;align-items:center}
+  .brand .dot{width:8px;height:8px;background:var(--yellow);border-radius:50%;box-shadow:0 0 10px var(--yellow);animation:pulse 2.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  nav.links{display:flex;gap:26px}
+  nav.links a{
+    color:var(--steel);text-decoration:none;font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    transition:color .25s;position:relative;
+  }
+  nav.links a:hover{color:var(--bone)}
+  nav.links a::after{content:'';position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--yellow);transition:width .3s}
+  nav.links a:hover::after{width:100%}
+  .hum-btn{
+    background:transparent;border:1px solid var(--line);color:var(--steel);
+    font-family:var(--mono);font-size:10px;letter-spacing:.2em;padding:7px 12px;cursor:pointer;
+    text-transform:uppercase;transition:all .25s;display:flex;align-items:center;gap:8px;
+  }
+  .hum-btn:hover{border-color:var(--yellow);color:var(--yellow)}
+  .hum-btn.on{border-color:var(--yellow);color:var(--yellow);box-shadow:inset 0 0 12px var(--yellow-dim)}
+  .hum-ico{width:7px;height:7px;border-radius:50%;background:var(--steel);transition:.25s}
+  .hum-btn.on .hum-ico{background:var(--yellow);box-shadow:0 0 8px var(--yellow);animation:pulse 1s infinite}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;padding:0 24px;position:relative;
+    background:
+      radial-gradient(80% 60% at 50% 0%,rgba(232,212,77,.06),transparent 60%),
+      var(--void);
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,transparent 60%,rgba(232,212,77,.04) 80%,transparent);
+  }
+  .hero .kicker{font-size:11px;letter-spacing:.5em;color:var(--steel);text-transform:uppercase;margin-bottom:28px;opacity:0;animation:fadeUp 1s .2s forwards}
+  .hero h1{
+    font-family:var(--disp);font-weight:900;text-transform:uppercase;
+    font-size:clamp(48px,13vw,180px);line-height:.86;letter-spacing:-.02em;
+    color:var(--bone);position:relative;
+  }
+  .hero h1 .flick{color:var(--yellow);text-shadow:0 0 30px rgba(232,212,77,.5),0 0 60px rgba(232,212,77,.25);animation:flicker 6s infinite}
+  @keyframes flicker{
+    0%,18%,22%,25%,53%,57%,100%{opacity:1;text-shadow:0 0 30px rgba(232,212,77,.5),0 0 60px rgba(232,212,77,.25)}
+    20%,23%,55%{opacity:.25;text-shadow:none}
+    21%{opacity:.7}
+  }
+  .hero .sub{
+    max-width:560px;margin:32px auto 0;color:var(--beige);font-size:14px;line-height:1.9;
+    opacity:0;animation:fadeUp 1s .6s forwards;
+  }
+  .hero .coords{
+    margin-top:44px;display:flex;gap:30px;flex-wrap:wrap;justify-content:center;
+    font-size:10px;letter-spacing:.25em;color:var(--steel);text-transform:uppercase;
+    opacity:0;animation:fadeUp 1s .9s forwards;
+  }
+  .hero .coords span b{color:var(--yellow);font-weight:500}
+  .scroll-hint{
+    position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+    font-size:10px;letter-spacing:.3em;color:var(--steel);text-transform:uppercase;
+    display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:fadeUp 1s 1.3s forwards;
+  }
+  .scroll-hint .bar{width:1px;height:40px;background:linear-gradient(var(--yellow),transparent);animation:dropBar 2s infinite}
+  @keyframes dropBar{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(0);transform-origin:bottom}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ---------- sections ---------- */
+  section{padding:120px 28px;max-width:1180px;margin:0 auto;position:relative}
+  .sec-label{
+    font-size:11px;letter-spacing:.4em;color:var(--yellow-deep);text-transform:uppercase;
+    margin-bottom:18px;display:flex;align-items:center;gap:14px;
+  }
+  .sec-label::before{content:'';width:30px;height:1px;background:var(--yellow-deep)}
+  h2{
+    font-family:var(--disp);font-weight:800;text-transform:uppercase;
+    font-size:clamp(30px,6vw,68px);line-height:.95;letter-spacing:-.01em;color:var(--bone);margin-bottom:30px;
+  }
+  .lead{max-width:680px;color:var(--beige);font-size:15px;line-height:2}
+  .lead strong{color:var(--yellow);font-weight:500}
+
+  /* manifest grid */
+  .manifest{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:60px}
+  .mcell{background:var(--void-2);padding:34px 26px;transition:background .3s}
+  .mcell:hover{background:var(--panel)}
+  .mcell .num{font-family:var(--disp);font-weight:900;font-size:40px;color:var(--yellow);line-height:1;margin-bottom:18px}
+  .mcell h3{font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--bone);margin-bottom:12px;font-weight:500}
+  .mcell p{font-size:12.5px;color:var(--steel);line-height:1.8}
+
+  /* protocol */
+  .protocol{margin-top:56px;border-top:1px solid var(--line)}
+  .rule{
+    display:grid;grid-template-columns:60px 1fr;gap:24px;padding:26px 0;border-bottom:1px solid var(--line);
+    align-items:start;transition:padding-left .3s;
+  }
+  .rule:hover{padding-left:14px}
+  .rule .rn{font-family:var(--disp);font-weight:900;color:var(--yellow-deep);font-size:20px}
+  .rule:hover .rn{color:var(--yellow)}
+  .rule h4{font-size:14px;letter-spacing:.05em;color:var(--bone);margin-bottom:7px;font-weight:500;text-transform:uppercase}
+  .rule p{font-size:13px;color:var(--steel);line-height:1.8;max-width:680px}
+
+  /* levels */
+  .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:60px}
+  .level{
+    background:var(--void-2);border:1px solid var(--line);padding:30px 26px;cursor:pointer;
+    position:relative;overflow:hidden;transition:transform .35s,border-color .35s;
+  }
+  .level::before{
+    content:'';position:absolute;top:0;left:0;width:100%;height:3px;
+    background:var(--lvl,var(--yellow));opacity:.6;transition:opacity .3s;
+  }
+  .level:hover{transform:translateY(-6px);border-color:rgba(232,212,77,.4)}
+  .level:hover::before{opacity:1}
+  .level .lid{font-size:10px;letter-spacing:.3em;color:var(--steel);text-transform:uppercase;margin-bottom:14px}
+  .level h3{font-family:var(--disp);font-weight:800;font-size:24px;color:var(--bone);text-transform:uppercase;margin-bottom:14px;line-height:1}
+  .level .desc{font-size:12.5px;color:var(--steel);line-height:1.7;margin-bottom:20px}
+  .level .meta{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);border-top:1px solid var(--line);padding-top:14px}
+  .level .meta b{color:var(--lvl,var(--yellow));font-weight:500}
+  .level .open{position:absolute;bottom:26px;right:26px;font-size:18px;color:var(--steel);transition:.3s}
+  .level:hover .open{color:var(--yellow);transform:rotate(90deg)}
+
+  /* entities */
+  .entities{margin-top:60px;display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line)}
+  .ent{
+    background:var(--void-2);padding:30px;display:grid;grid-template-columns:140px 1fr 90px;gap:28px;align-items:center;
+    transition:background .3s;
+  }
+  .ent:hover{background:var(--panel)}
+  .ent .ename{font-family:var(--disp);font-weight:800;font-size:20px;text-transform:uppercase;color:var(--bone)}
+  .ent .ename small{display:block;font-family:var(--mono);font-weight:300;font-size:10px;letter-spacing:.2em;color:var(--steel);margin-top:6px}
+  .ent p{font-size:12.5px;color:var(--steel);line-height:1.75}
+  .threat{text-align:right;font-size:10px;letter-spacing:.15em;text-transform:uppercase}
+  .threat .lvl{font-family:var(--disp);font-weight:900;font-size:26px;display:block;line-height:1}
+  .t-low{color:#8a9b6a}.t-mid{color:var(--yellow)}.t-high{color:var(--danger)}.t-max{color:#d4452f}
+
+  /* modal */
+  .modal-bg{
+    position:fixed;inset:0;z-index:9500;background:rgba(5,5,5,.88);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .3s;
+  }
+  .modal-bg.show{opacity:1;pointer-events:auto}
+  .modal{
+    background:var(--panel);border:1px solid rgba(232,212,77,.3);max-width:600px;width:100%;
+    padding:44px;position:relative;transform:translateY(20px);transition:transform .35s;max-height:85vh;overflow-y:auto;
+  }
+  .modal-bg.show .modal{transform:translateY(0)}
+  .modal .close{position:absolute;top:20px;right:24px;background:none;border:none;color:var(--steel);font-size:22px;cursor:pointer;font-family:var(--mono)}
+  .modal .close:hover{color:var(--yellow)}
+  .modal .m-tag{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--yellow-deep);margin-bottom:14px}
+  .modal h3{font-family:var(--disp);font-weight:900;font-size:38px;text-transform:uppercase;color:var(--bone);line-height:.9;margin-bottom:22px}
+  .modal .m-body p{font-size:13.5px;color:var(--beige);line-height:1.9;margin-bottom:16px}
+  .modal .m-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px;border-top:1px solid var(--line);padding-top:24px}
+  .modal .m-stats div{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--steel)}
+  .modal .m-stats div b{display:block;color:var(--yellow);font-size:14px;letter-spacing:.05em;margin-top:5px;font-weight:500}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:80px 28px 60px;text-align:center;background:var(--void-2)}
+  footer .glitch{font-family:var(--disp);font-weight:900;font-size:clamp(28px,6vw,60px);text-transform:uppercase;color:var(--bone);letter-spacing:-.01em;margin-bottom:24px}
+  footer .glitch span{color:var(--yellow)}
+  footer p{font-size:12px;color:var(--steel);max-width:480px;margin:0 auto 28px;line-height:1.9}
+  footer .sig{font-size:10px;letter-spacing:.3em;color:var(--carpet);text-transform:uppercase;margin-top:40px}
+  footer .sig b{color:var(--steel)}
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- fiche de survivant ---------- */
+  .ev-wrap{margin-top:54px;border:1px solid var(--line);background:var(--void-2);border-radius:2px;overflow:hidden;position:relative;min-height:480px}
+  .ev-stage{padding:46px 40px;position:relative}
+  /* intro + questions */
+  .ev-panel{display:none}
+  .ev-panel.active{display:block;animation:evIn .45s cubic-bezier(.2,.7,.2,1)}
+  @keyframes evIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .ev-progress{display:flex;gap:6px;margin-bottom:30px}
+  .ev-progress span{flex:1;height:2px;background:var(--line);transition:background .4s}
+  .ev-progress span.on{background:var(--yellow)}
+  .ev-step{font-size:10px;letter-spacing:.3em;color:var(--yellow-deep);text-transform:uppercase;margin-bottom:14px}
+  .ev-q{font-family:var(--disp);font-weight:800;font-size:clamp(22px,3.6vw,34px);text-transform:uppercase;color:var(--bone);line-height:1.05;margin-bottom:30px;max-width:560px}
+  .ev-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:720px}
+  .ev-opt{
+    text-align:left;background:var(--void);border:1px solid var(--line);color:var(--beige);
+    font-family:var(--mono);font-size:13px;padding:18px 20px;cursor:pointer;transition:.22s;border-radius:2px;
+    display:flex;align-items:center;gap:14px;line-height:1.4;
+  }
+  .ev-opt .dot{width:9px;height:9px;border:1px solid var(--steel);border-radius:50%;flex-shrink:0;transition:.22s}
+  .ev-opt:hover{border-color:var(--yellow);color:var(--bone);transform:translateX(4px)}
+  .ev-opt:hover .dot{border-color:var(--yellow);background:var(--yellow);box-shadow:0 0 10px var(--yellow)}
+  .ev-intro p{color:var(--beige);max-width:520px;line-height:1.9;font-size:14px;margin-bottom:30px}
+  .ev-btn{
+    background:var(--yellow);color:#000;border:none;font-family:var(--disp);font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;font-size:13px;padding:15px 36px;cursor:pointer;transition:.25s;border-radius:2px;
+  }
+  .ev-btn:hover{box-shadow:0 0 30px rgba(232,212,77,.5);transform:translateY(-2px)}
+  .ev-ghost{background:transparent;border:1px solid var(--line);color:var(--steel)}
+  .ev-ghost:hover{border-color:var(--yellow);color:var(--yellow);box-shadow:none}
+
+  /* result file */
+  .ev-file{position:relative}
+  .ev-filehead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:26px;flex-wrap:wrap;gap:14px}
+  .ev-filehead .ttl{font-family:var(--disp);font-weight:900;font-size:clamp(24px,4vw,40px);text-transform:uppercase;color:var(--bone);line-height:.92}
+  .ev-filehead .ttl small{display:block;font-family:var(--mono);font-weight:300;font-size:10px;letter-spacing:.3em;color:var(--steel);margin-top:10px}
+  .ev-meta{text-align:right;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--steel);line-height:2}
+  .ev-meta b{color:var(--yellow);font-weight:500}
+  .ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:30px}
+  .ev-cell{background:var(--void);padding:18px 20px}
+  .ev-cell .k{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--steel);margin-bottom:8px}
+  .ev-cell .v{font-size:13px;color:var(--bone);line-height:1.4}
+  .ev-rate{margin-bottom:28px}
+  .ev-rate .lab{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--steel);margin-bottom:12px;display:flex;justify-content:space-between}
+  .ev-rate .lab .pct{font-family:var(--disp);font-weight:900;font-size:30px;color:var(--yellow);line-height:1}
+  .ev-track{height:8px;background:var(--void);border:1px solid var(--line);overflow:hidden}
+  .ev-fill{height:100%;width:0;background:var(--yellow);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+  .ev-class{
+    border:1px solid var(--line);padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px;
+    background:linear-gradient(90deg,var(--cls-glow,rgba(232,212,77,.06)),transparent);
+  }
+  .ev-class .ctxt .cl{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--steel);margin-bottom:10px}
+  .ev-class .ctxt .cv{font-family:var(--disp);font-weight:900;font-size:clamp(22px,4vw,38px);text-transform:uppercase;color:var(--cls-col,var(--yellow));line-height:.95}
+  .ev-stamp{
+    border:3px solid var(--cls-col,var(--yellow));color:var(--cls-col,var(--yellow));
+    font-family:var(--disp);font-weight:900;font-size:15px;letter-spacing:.1em;text-transform:uppercase;
+    padding:10px 18px;border-radius:4px;transform:rotate(-9deg) scale(2.4);opacity:0;
+    box-shadow:0 0 0 rgba(0,0,0,0);white-space:nowrap;
+  }
+  .ev-stamp.slam{animation:slam .5s cubic-bezier(.3,1.4,.5,1) .9s forwards}
+  @keyframes slam{0%{opacity:0;transform:rotate(-9deg) scale(2.4)}60%{opacity:1;transform:rotate(-9deg) scale(.92)}100%{opacity:.92;transform:rotate(-9deg) scale(1)}}
+  .ev-note{font-size:13px;color:var(--beige);line-height:1.9;max-width:600px;margin-bottom:30px;border-left:2px solid var(--yellow-deep);padding-left:18px}
+  .ev-note b{color:var(--yellow);font-weight:500}
+  .ev-actions{display:flex;gap:12px;flex-wrap:wrap}
+
+  /* ---------- polish global ---------- */
+  /* barre de progression de lecture */
+  .scroll-prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--yellow);z-index:7100;box-shadow:0 0 12px var(--yellow);transition:width .08s linear}
+
+  /* écran d'intro */
+  .intro{position:fixed;inset:0;z-index:9999;background:var(--void);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;transition:opacity .8s ease,visibility .8s}
+  .intro.gone{opacity:0;visibility:hidden}
+  .intro .ik{font-size:11px;letter-spacing:.5em;color:var(--steel);text-transform:uppercase}
+  .intro .it{font-family:var(--disp);font-weight:900;font-size:clamp(28px,8vw,68px);text-transform:uppercase;color:var(--yellow);letter-spacing:-.01em;text-shadow:0 0 40px rgba(232,212,77,.4);animation:flicker 4s infinite}
+  .intro .ibar{width:170px;height:2px;background:var(--line);overflow:hidden;margin-top:10px}
+  .intro .ibar i{display:block;height:100%;width:0;background:var(--yellow);animation:iload 2s cubic-bezier(.6,.1,.3,1) forwards}
+  @keyframes iload{to{width:100%}}
+  .intro .istat{font-size:10px;letter-spacing:.3em;color:var(--carpet);text-transform:uppercase;min-height:14px}
+  .intro .skip{margin-top:22px;font-size:9px;letter-spacing:.25em;color:var(--carpet);text-transform:uppercase}
+
+  /* nav active (scrollspy) */
+  nav.links a.active{color:var(--yellow)}
+  nav.links a.active::after{width:100%}
+
+  /* hamburger + menu mobile */
+  .nav-toggle{display:none;background:transparent;border:1px solid var(--line);width:40px;height:36px;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:2px;transition:border-color .25s}
+  .nav-toggle:hover{border-color:var(--yellow)}
+  .nav-toggle span{display:block;width:18px;height:2px;background:var(--bone);transition:.3s}
+  .nav-toggle.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .nav-toggle.open span:nth-child(2){opacity:0}
+  .nav-toggle.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  .mobile-menu{position:fixed;inset:0;z-index:6900;background:rgba(8,8,8,.97);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+  .mobile-menu.open{opacity:1;visibility:visible}
+  .mobile-menu a{color:var(--bone);text-decoration:none;font-family:var(--disp);font-weight:800;font-size:clamp(24px,7vw,34px);letter-spacing:.04em;text-transform:uppercase;transition:color .2s}
+  .mobile-menu a:active,.mobile-menu a:hover{color:var(--yellow)}
+  .mobile-menu .mm-sig{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--carpet);text-transform:uppercase;margin-top:14px}
+  .hum-lab{display:inline}
+
+  /* accessibilité focus */
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+
+  @media(max-width:720px){
+    .ev-opts{grid-template-columns:1fr}
+    .ev-stage{padding:34px 24px}
+    nav.links{display:none}
+    .nav-toggle{display:flex}
+    .hum-lab{display:none}
+    .hum-btn{padding:9px 10px}
+    .ent{grid-template-columns:1fr;gap:14px;text-align:left}
+    .threat{text-align:left}
+    section{padding:80px 22px}
+    .rule{grid-template-columns:40px 1fr;gap:14px}
+  }
+</style>
+</head>
+<body>
+
+<div class="intro" id="intro">
+  <div class="ik">M.E.G. // Accès archives</div>
+  <div class="it">No-clip</div>
+  <div class="ibar"><i></i></div>
+  <div class="istat" id="introStat">Initialisation…</div>
+  <div class="skip">Clique pour entrer</div>
+</div>
+
+<div class="scroll-prog" id="scrollProg"></div>
+
+<div class="grain"></div>
+<div class="vignette"></div>
+<div class="scanlines"></div>
+
+<header class="nav">
+  <div class="brand"><span class="dot"></span>M.E.G. // ARCHIVE</div>
+  <nav class="links">
+    <a href="#manifest">Manifeste</a>
+    <a href="#protocole">Protocole</a>
+    <a href="#niveaux">Niveaux</a>
+    <a href="#entites">Entités</a>
+    <a href="#fiche">Évaluation</a>
+  </nav>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="hum-btn" id="humBtn"><span class="hum-ico"></span><span class="hum-lab">Bourdonnement</span></button>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#manifest">Manifeste</a>
+  <a href="#protocole">Protocole</a>
+  <a href="#niveaux">Niveaux</a>
+  <a href="#entites">Entités</a>
+  <a href="#fiche">Évaluation</a>
+  <div class="mm-sig">M.E.G. // Index 01</div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="kicker">Niveau 0 — Détecté</div>
+  <h1>THE <span class="flick">BACK</span>ROOMS</h1>
+  <p class="sub">Si tu n'es pas prudent et que tu <em>no-clip</em> hors de la réalité dans les mauvaises zones, tu finiras dans les Backrooms : 600 millions de mètres carrés de vieux couloirs humides, seul, avec le bourdonnement monotone des néons à pleine fréquence.</p>
+  <div class="coords">
+    <span>Superficie <b>≈ 600M m²</b></span>
+    <span>Humidité <b>Constante</b></span>
+    <span>Sortie <b>Inconnue</b></span>
+    <span>Statut <b>Tu es perdu</b></span>
+  </div>
+  <div class="scroll-hint"><span class="bar"></span>Descendre</div>
+</section>
+
+<!-- MANIFEST -->
+<section id="manifest">
+  <div class="sec-label reveal">Dossier 01 — Origine</div>
+  <h2 class="reveal">Qu'est-ce que<br>les Backrooms ?</h2>
+  <p class="lead reveal">Les Backrooms sont une <strong>dimension liminale</strong> : un espace de transition infini où l'on bascule par accident en traversant la réalité. Pas de logique, pas de carte, pas de fin. Juste une succession de pièces qui n'auraient jamais dû exister, baignées dans une lumière jaune malade et un silence que seul le bourdonnement électrique vient briser.</p>
+
+  <div class="manifest">
+    <div class="mcell reveal"><div class="num">01</div><h3>Le no-clip</h3><p>On y entre par accident, en franchissant une faille de l'espace réel. Un mur, un sol, un angle mort — et tu n'es plus chez toi.</p></div>
+    <div class="mcell reveal"><div class="num">02</div><h3>L'infini</h3><p>Les niveaux s'étendent sans limite connue. Marcher dans une direction ne te ramène jamais à ton point de départ.</p></div>
+    <div class="mcell reveal"><div class="num">03</div><h3>La mémoire</h3><p>L'endroit te semble familier sans que tu puisses dire pourquoi. Une nostalgie froide pour un lieu où tu n'es jamais allé.</p></div>
+    <div class="mcell reveal"><div class="num">04</div><h3>La M.E.G.</h3><p>Le M.E.G. (Major Explorer Group) cartographie, documente et tente de survivre. Ces archives sont leur travail.</p></div>
+  </div>
+</section>
+
+<!-- PROTOCOLE -->
+<section id="protocole">
+  <div class="sec-label reveal">Dossier 02 — Survie</div>
+  <h2 class="reveal">Protocole<br>de survie</h2>
+  <p class="lead reveal">Lis-les. Apprends-les. Le moindre écart se paie cash. Personne ne viendra te chercher.</p>
+
+  <div class="protocol">
+    <div class="rule reveal"><div class="rn">A.</div><div><h4>Ne cours pas</h4><p>La panique attire l'attention et te fait perdre tes repères. Marche, respire lentement, garde une main sur le mur.</p></div></div>
+    <div class="rule reveal"><div class="rn">B.</div><div><h4>Reste hydraté</h4><p>L'almond water — cette substance trouble qui suinte des murs — est ta meilleure source. Elle restaure plus que de l'eau. À consommer avec prudence.</p></div></div>
+    <div class="rule reveal"><div class="rn">C.</div><div><h4>Évite le silence total</h4><p>Si le bourdonnement des néons s'arrête net, ce n'est jamais bon signe. Quelque chose vient d'entrer dans la pièce.</p></div></div>
+    <div class="rule reveal"><div class="rn">D.</div><div><h4>Ne fais confiance à personne</h4><p>Toutes les silhouettes humaines n'en sont pas. Certaines entités imitent à la perfection. Garde tes distances.</p></div></div>
+    <div class="rule reveal"><div class="rn">E.</div><div><h4>Marque ton chemin</h4><p>Les pièces se ressemblent toutes. Sans repère, tu tourneras en rond pour l'éternité. Laisse des traces.</p></div></div>
+  </div>
+</section>
+
+<!-- NIVEAUX -->
+<section id="niveaux">
+  <div class="sec-label reveal">Dossier 03 — Cartographie</div>
+  <h2 class="reveal">Les niveaux</h2>
+  <p class="lead reveal">Chaque niveau possède ses propres règles, ses dangers, et sa propre logique brisée. Clique sur un niveau pour ouvrir le rapport complet.</p>
+
+  <div class="levels" id="levelsGrid"></div>
+</section>
+
+<!-- ENTITES -->
+<section id="entites">
+  <div class="sec-label reveal">Dossier 04 — Faune</div>
+  <h2 class="reveal">Les entités</h2>
+  <p class="lead reveal">Tu n'es pas seul. Voici ce qui rôde entre les murs. Le niveau de menace va de prudence à fuite immédiate.</p>
+
+  <div class="entities" id="entList"></div>
+</section>
+
+<!-- FICHE DE SURVIVANT -->
+<section id="fiche">
+  <div class="sec-label reveal">Dossier 05 — Évaluation</div>
+  <h2 class="reveal">Fiche de<br>survivant</h2>
+  <p class="lead reveal">Le M.E.G. doit évaluer chaque individu retrouvé. Réponds à l'entretien réglementaire et le bureau établira <strong>ta fiche officielle</strong> : profil, taux de survie estimé et classification. Sois honnête — de toute façon, ils savent déjà.</p>
+
+  <div class="ev-wrap reveal">
+    <div class="ev-stage" id="evStage"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="glitch reveal">SORTIE <span>// 404</span></div>
+  <p class="reveal">Aucune sortie connue n'a été confirmée à ce jour. Continue de marcher. Documente tout. Et si tu lis ceci depuis l'intérieur — bonne chance.</p>
+  <div class="sig reveal">Archive compilée par <b>SUBWORKS</b> — M.E.G. Index 01 — Niveau d'autorisation : Survivant</div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <button class="close" id="modalClose">×</button>
+    <div class="m-tag" id="mTag"></div>
+    <h3 id="mTitle"></h3>
+    <div class="m-body" id="mBody"></div>
+    <div class="m-stats" id="mStats"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const levels = [
+  {id:"LEVEL 0",name:"Les pièces jaunes",color:"#E8D44D",
+   desc:"Le niveau emblématique. Moquette jaune humide, papier peint vieilli, néons grésillants à l'infini.",
+   danger:"Faible",size:"Infinie",
+   long:["Le point d'entrée le plus commun. Une mono-pièce infinie de moquette jaunâtre, de murs tapissés et de plafonds bas éclairés par des néons fluorescents.","L'odeur d'humidité est constante. Le bourdonnement électrique est omniprésent et finit par devenir une compagnie. Rester ici trop longtemps érode lentement la santé mentale.","Peu d'entités hostiles, mais la désorientation est l'ennemi numéro un. Beaucoup s'y perdent simplement faute de repères."],
+   stats:[["Danger","Faible"],["Entités","Rares"],["Eau","Almond water"],["Particularité","Mono-pièce"]]},
+  {id:"LEVEL 1",name:"Le parking habitable",color:"#9aa1a6",
+   desc:"De vastes entrepôts et garages bétonnés. Plus ouverts, plus froids — et les premières entités sérieuses.",
+   danger:"Modéré",size:"Très grande",
+   long:["Un environnement de garages et d'entrepôts béton, parfois sur plusieurs étages. L'éclairage est plus tamisé, l'espace plus aéré qu'au Niveau 0.","On y trouve des ressources et même des camps établis par d'autres explorateurs. Mais l'ouverture des lieux attire des entités mobiles.","Le bruit porte loin dans ces halls. Reste discret."],
+   stats:[["Danger","Modéré"],["Entités","Présentes"],["Eau","Limitée"],["Particularité","Multi-étages"]]},
+  {id:"LEVEL 2",name:"Les tuyaux",color:"#cf6a3c",
+   desc:"Couloirs de maintenance étroits, vapeur brûlante et conduits sans fin. Claustrophobie garantie.",
+   danger:"Élevé",size:"Labyrinthique",
+   long:["Un dédale de couloirs techniques bordés de tuyaux. La température grimpe, la vapeur réduit la visibilité, le métal chauffe.","L'espace réduit rend toute rencontre mortelle : impossible de fuir efficacement. Les entités y chassent au son.","Garde le silence. Ne touche pas les conduits brûlants."],
+   stats:[["Danger","Élevé"],["Entités","Agressives"],["Eau","Aucune"],["Particularité","Vapeur"]]},
+  {id:"LEVEL 37",name:"Les poolrooms",color:"#5fb6c4",
+   desc:"Carrelage blanc, eau turquoise, lumière irréelle. Étrangement paisible — peut-être trop.",
+   danger:"Faible",size:"Immense",
+   long:["Un complexe sans fin de piscines, bassins et couloirs carrelés baignés d'une lumière douce. L'un des niveaux les plus calmes et photographiés.","L'eau y est chaude et apaisante. Beaucoup d'explorateurs s'y reposent. Mais le calme absolu peut endormir la vigilance.","La beauté du lieu cache une profondeur insondable. Ne nage pas trop loin du bord."],
+   stats:[["Danger","Faible"],["Entités","Quasi nulles"],["Eau","Abondante"],["Particularité","Liminal pur"]]},
+  {id:"LEVEL !",name:"Le run-for-your-life",color:"#d4452f",
+   desc:"Identique au Niveau 0... mais tout te traque. Survie mesurée en secondes.",
+   danger:"Critique",size:"Inconnue",
+   long:["Visuellement, une copie du Niveau 0. Sauf que toutes les entités du lieu sont déclenchées et te poursuivent en meute dès ton arrivée.","Aucun temps de répit. La seule stratégie connue : courir et trouver une sortie le plus vite possible.","Le nom dit tout. Ne t'arrête jamais."],
+   stats:[["Danger","Critique"],["Entités","Toutes","hostiles"],["Eau","Aucune"],["Particularité","Poursuite"]]},
+  {id:"LEVEL FUN",name:"Level Fun =)",color:"#e85d9a",
+   desc:"Décor d'anniversaire festif aux couleurs criardes. Une joie forcée, profondément dérangeante.",
+   danger:"Critique",size:"Grande",
+   long:["Un environnement de fête permanent : ballons, banderoles, musique d'ambiance enjouée. Tout y crie le bonheur de façon malsaine.","Les Partygoers y règnent et veulent te faire « participer ». Refuser n'est pas une option qu'ils acceptent bien.","Le contraste entre l'ambiance festive et le danger réel en fait l'un des niveaux les plus traumatisants."],
+   stats:[["Danger","Critique"],["Entités","Partygoers"],["Eau","Empoisonnée"],["Particularité","Fête forcée"]]}
+];
+
+const entities = [
+  {name:"Hounds",sub:"Les chiens",threat:"high",lvl:"04",
+   desc:"Créatures humanoïdes émaciées et rapides qui chassent en meute. Sensibles au mouvement et au bruit.",
+   long:["Des entités décharnées, dotées de membres anormalement longs et d'une mâchoire élargie. Elles se déplacent par bonds rapides.","Elles chassent en groupe et coordonnent leurs attaques. Le silence et l'immobilité sont tes seules défenses passives."],
+   stats:[["Vitesse","Très élevée"],["Comportement","Meute"],["Sens","Ouïe / mouvement"],["Contre-mesure","Immobilité"]]},
+  {name:"Smilers",sub:"Les sourires",threat:"mid",lvl:"03",
+   desc:"Deux yeux et un large sourire flottant dans l'obscurité. Inoffensifs tant que tu gardes la lumière.",
+   long:["Visibles uniquement dans le noir : une paire d'yeux et une rangée de dents lumineuses suspendues dans le vide.","Ils n'attaquent généralement pas directement mais provoquent une terreur paralysante. La lumière les tient à distance."],
+   stats:[["Vitesse","Lente"],["Comportement","Embuscade"],["Faiblesse","Lumière"],["Contre-mesure","Source lumineuse"]]},
+  {name:"Skin-Stealers",sub:"Voleurs de peau",threat:"max",lvl:"05",
+   desc:"Imitent parfaitement l'apparence humaine. Si un « survivant » te semble faux... il l'est.",
+   long:["Des entités capables de revêtir l'apparence d'un humain de façon presque parfaite. Presque.","Détails révélateurs : peau trop tendue, articulations rigides, sourire figé, comportement légèrement décalé. Au moindre doute, fuis."],
+   stats:[["Vitesse","Élevée"],["Comportement","Infiltration"],["Indice","Peau anormale"],["Contre-mesure","Méfiance"]]},
+  {name:"Facelings",sub:"Les sans-visage",threat:"low",lvl:"02",
+   desc:"Silhouettes humanoïdes sans traits. Passives... sauf si on les provoque ou les fixe trop longtemps.",
+   long:["Des formes humaines lisses, dépourvues de visage, qui errent sans but apparent dans plusieurs niveaux.","Généralement inoffensives et indifférentes. Mais un contact agressif ou un regard insistant peut déclencher une réaction violente."],
+   stats:[["Vitesse","Normale"],["Comportement","Passif"],["Déclencheur","Provocation"],["Contre-mesure","Ignorer"]]},
+  {name:"Death Moth",sub:"Le papillon",threat:"low",lvl:"01",
+   desc:"Grand papillon de nuit, étrangement bienveillant. Considéré comme un signe de chance par la M.E.G.",
+   long:["Une entité ailée massive, attirée par la lumière, parfaitement inoffensive pour l'humain.","La M.E.G. la considère comme un porte-bonheur. Sa présence indiquerait souvent une zone relativement sûre."],
+   stats:[["Vitesse","Lente"],["Comportement","Bienveillant"],["Signification","Bon présage"],["Contre-mesure","Aucune"]]}
+];
+
+/* ---------------- RENDER LEVELS ---------------- */
+const grid = document.getElementById('levelsGrid');
+levels.forEach((l,i)=>{
+  const el=document.createElement('div');
+  el.className='level reveal';
+  el.style.setProperty('--lvl',l.color);
+  el.innerHTML=`
+    <div class="lid">${l.id}</div>
+    <h3>${l.name}</h3>
+    <div class="desc">${l.desc}</div>
+    <div class="meta"><span>Danger <b>${l.danger}</b></span><span>Taille <b>${l.size}</b></span></div>
+    <div class="open">→</div>`;
+  el.addEventListener('click',()=>openModal('niveau',l.id,l.name,l.long,l.stats,l.color));
+  grid.appendChild(el);
+});
+
+/* ---------------- RENDER ENTITIES ---------------- */
+const elist=document.getElementById('entList');
+const tClass={low:'t-low',mid:'t-mid',high:'t-high',max:'t-max'};
+const tWord={low:'Prudence',mid:'Vigilance',high:'Danger',max:'Fuite'};
+entities.forEach(e=>{
+  const el=document.createElement('div');
+  el.className='ent reveal';
+  el.style.cursor='pointer';
+  el.innerHTML=`
+    <div class="ename">${e.name}<small>${e.sub}</small></div>
+    <p>${e.desc}</p>
+    <div class="threat ${tClass[e.threat]}"><span class="lvl">${e.lvl}</span>${tWord[e.threat]}</div>`;
+  el.addEventListener('click',()=>openModal('entité',e.name,e.sub,e.long,e.stats));
+  elist.appendChild(el);
+});
+
+/* ---------------- MODAL ---------------- */
+const modalBg=document.getElementById('modalBg');
+function openModal(tag,title,subtitle,paragraphs,stats,color){
+  document.getElementById('mTag').textContent='Rapport — '+tag;
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mTitle').style.color=color||'var(--bone)';
+  document.getElementById('mBody').innerHTML=
+    (subtitle?`<p style="color:var(--steel);letter-spacing:.2em;text-transform:uppercase;font-size:11px;margin-bottom:18px">${subtitle}</p>`:'')
+    + paragraphs.map(p=>`<p>${p}</p>`).join('');
+  document.getElementById('mStats').innerHTML=
+    stats.map(s=>`<div>${s[0]}<b>${s[1]}${s[2]?' '+s[2]:''}</b></div>`).join('');
+  modalBg.classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){modalBg.classList.remove('show');document.body.style.overflow=''}
+document.getElementById('modalClose').addEventListener('click',closeModal);
+modalBg.addEventListener('click',e=>{if(e.target===modalBg)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ---------------- SCROLL REVEAL ---------------- */
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------------- NEON HUM (Web Audio) ---------------- */
+let audioCtx=null,humNodes=null,humOn=false;
+const humBtn=document.getElementById('humBtn');
+function buildHum(){
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const master=audioCtx.createGain();master.gain.value=0;master.connect(audioCtx.destination);
+  // bourdonnement basse fréquence (50/100Hz mains hum)
+  const o1=audioCtx.createOscillator();o1.type='sawtooth';o1.frequency.value=50;
+  const o2=audioCtx.createOscillator();o2.type='sine';o2.frequency.value=100;
+  const g1=audioCtx.createGain();g1.gain.value=.10;
+  const g2=audioCtx.createGain();g2.gain.value=.05;
+  const lp=audioCtx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;
+  o1.connect(g1);o2.connect(g2);g1.connect(lp);g2.connect(lp);lp.connect(master);
+  // léger souffle filtré
+  const bufferSize=2*audioCtx.sampleRate;
+  const noiseBuf=audioCtx.createBuffer(1,bufferSize,audioCtx.sampleRate);
+  const data=noiseBuf.getChannelData(0);
+  for(let i=0;i<bufferSize;i++)data[i]=(Math.random()*2-1)*.15;
+  const noise=audioCtx.createBufferSource();noise.buffer=noiseBuf;noise.loop=true;
+  const nf=audioCtx.createBiquadFilter();nf.type='bandpass';nf.frequency.value=600;nf.Q.value=.6;
+  const ng=audioCtx.createGain();ng.gain.value=.04;
+  noise.connect(nf);nf.connect(ng);ng.connect(master);
+  o1.start();o2.start();noise.start();
+  humNodes={master};
+}
+/* ---------------- FICHE DE SURVIVANT M.E.G. ---------------- */
+(function(){
+  const stage=document.getElementById('evStage');
+  if(!stage)return;
+
+  const questions=[
+    {step:"Question 01 / 05",q:"Comment as-tu no-clip dans les Backrooms ?",
+     opts:[
+       {t:"En traversant un mur au travail",w:12},
+       {t:"Dans le sous-sol d'un parking",w:11},
+       {t:"En m'endormant quelque part",w:8},
+       {t:"Aucun souvenir. Je me suis réveillé ici",w:5}
+     ]},
+    {step:"Question 02 / 05",q:"Face au danger, ta première réaction ?",
+     opts:[
+       {t:"Je m'immobilise et j'écoute",w:19},
+       {t:"Je me cache et j'attends que ça passe",w:16},
+       {t:"J'explore, la curiosité l'emporte",w:9},
+       {t:"Je cours sans réfléchir",w:4}
+     ]},
+    {step:"Question 03 / 05",q:"Depuis combien de temps es-tu à l'intérieur ?",
+     opts:[
+       {t:"Quelques heures",w:18},
+       {t:"Plusieurs jours",w:12},
+       {t:"Des semaines, je crois",w:6},
+       {t:"Le temps n'a plus de sens ici",w:3}
+     ]},
+    {step:"Question 04 / 05",q:"Quel niveau fréquentes-tu le plus ?",
+     opts:[
+       {t:"Niveau 37 — les poolrooms",w:19},
+       {t:"Niveau 0 — les pièces jaunes",w:16},
+       {t:"Niveau 2 — les tuyaux",w:8},
+       {t:"Niveau ! — run for your life",w:2}
+     ]},
+    {step:"Question 05 / 05",q:"Quelle entité as-tu croisée de plus près ?",
+     opts:[
+       {t:"Le Death Moth (bon présage)",w:19},
+       {t:"Un Faceling indifférent",w:13},
+       {t:"Un Smiler dans le noir",w:8},
+       {t:"Une meute de Hounds",w:3}
+     ]}
+  ];
+
+  const classes=[
+    {min:82,label:"EXPLORATEUR CONFIRMÉ",col:"#8a9b6a",glow:"rgba(138,155,106,.10)",
+     note:"Sujet remarquablement adapté à l'environnement liminal. <b>Recommandation M.E.G.</b> : recrutement prioritaire au sein des équipes d'exploration. Continue comme ça — tu pourrais bien revoir la sortie."},
+    {min:62,label:"SURVIVANT",col:"#E8D44D",glow:"rgba(232,212,77,.10)",
+     note:"Sujet stable, instincts corrects. <b>Recommandation M.E.G.</b> : maintenir les réserves d'almond water et éviter les niveaux à indice de danger élevé. Tes chances sont réelles."},
+    {min:42,label:"EN SURSIS",col:"#cf8a3c",glow:"rgba(207,138,60,.10)",
+     note:"Sujet vulnérable. Comportement à risque détecté. <b>Recommandation M.E.G.</b> : révision urgente du protocole de survie. Le moindre faux pas pourrait être le dernier."},
+    {min:22,label:"ÉTAT CRITIQUE",col:"#cf6a3c",glow:"rgba(207,106,60,.12)",
+     note:"Sujet en danger imminent. Santé mentale instable. <b>Recommandation M.E.G.</b> : recherche d'un point sûr immédiate. Le bureau ne garantit rien à ce stade."},
+    {min:0,label:"PORTÉ DISPARU",col:"#d4452f",glow:"rgba(212,69,47,.14)",
+     note:"Aucun contact n'a pu être maintenu avec ce sujet. <b>Recommandation M.E.G.</b> : dossier archivé. Si tu lis ceci — il est probablement déjà trop tard. Bonne chance quand même."}
+  ];
+
+  let idx=0;
+  const answers=[];
+
+  function progress(n){
+    let s='<div class="ev-progress">';
+    for(let i=0;i<questions.length;i++)s+='<span class="'+(i<n?'on':'')+'"></span>';
+    return s+'</div>';
+  }
+
+  function intro(){
+    idx=0;answers.length=0;
+    stage.innerHTML=
+      '<div class="ev-panel active ev-intro">'
+      +'<div class="ev-step">Entretien réglementaire M.E.G.</div>'
+      +'<div class="ev-q">Établir une fiche</div>'
+      +'<p>Cinq questions. Réponds en cliquant. À l\u2019issue de l\u2019entretien, le bureau génère ta fiche officielle avec ton taux de survie estimé et ta classification.</p>'
+      +'<button class="ev-btn" id="evGo">Commencer l\u2019entretien ⟶</button>'
+      +'</div>';
+    document.getElementById('evGo').addEventListener('click',()=>showQ(0));
+  }
+
+  function showQ(i){
+    idx=i;const q=questions[i];
+    let h='<div class="ev-panel active">'+progress(i)
+      +'<div class="ev-step">'+q.step+'</div>'
+      +'<div class="ev-q">'+q.q+'</div>'
+      +'<div class="ev-opts">';
+    q.opts.forEach((o,oi)=>{
+      h+='<button class="ev-opt" data-i="'+oi+'"><span class="dot"></span><span>'+o.t+'</span></button>';
+    });
+    h+='</div></div>';
+    stage.innerHTML=h;
+    stage.querySelectorAll('.ev-opt').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const o=q.opts[+b.dataset.i];
+        answers[i]={t:o.t,w:o.w};
+        if(i+1<questions.length)showQ(i+1);else result();
+      });
+    });
+  }
+
+  function result(){
+    let sum=answers.reduce((a,o)=>a+o.w,0);
+    const max=questions.length*19;
+    let pct=Math.round(sum/max*100)+Math.floor(Math.random()*7-3);
+    pct=Math.max(3,Math.min(99,pct));
+    const cls=classes.find(c=>pct>=c.min);
+    const mat=Math.floor(1000+Math.random()*8999);
+    const d=new Date();
+    const date=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+
+    const labels=["Point d'entrée","Comportement","Durée d'exposition","Niveau de prédilection","Dernier contact entité"];
+
+    let cells='';
+    answers.forEach((a,i)=>{cells+='<div class="ev-cell"><div class="k">'+labels[i]+'</div><div class="v">'+a.t+'</div></div>';});
+
+    stage.innerHTML=
+      '<div class="ev-panel active ev-file" style="--cls-col:'+cls.col+';--cls-glow:'+cls.glow+'">'
+      +'<div class="ev-filehead">'
+      +'  <div class="ttl">Fiche de survivant<small>MAJOR EXPLORER GROUP // DOSSIER CONFIDENTIEL</small></div>'
+      +'  <div class="ev-meta">Matricule <b>EXP-'+mat+'</b><br>Émission <b>'+date+'</b><br>Statut <b>Évalué</b></div>'
+      +'</div>'
+      +'<div class="ev-grid">'+cells+'</div>'
+      +'<div class="ev-rate"><div class="lab"><span>Taux de survie estimé</span><span class="pct" id="evPct">0%</span></div>'
+      +'  <div class="ev-track"><div class="ev-fill" id="evFill" style="background:'+cls.col+'"></div></div></div>'
+      +'<div class="ev-class">'
+      +'  <div class="ctxt"><div class="cl">Classification M.E.G.</div><div class="cv">'+cls.label+'</div></div>'
+      +'  <div class="ev-stamp" id="evStamp">'+cls.label+'</div>'
+      +'</div>'
+      +'<div class="ev-note">'+cls.note+'</div>'
+      +'<div class="ev-actions">'
+      +'  <button class="ev-btn" id="evRetry">Générer une nouvelle fiche</button>'
+      +'  <a href="#niveaux" class="ev-btn ev-ghost" style="text-decoration:none;display:inline-flex;align-items:center">Revoir les niveaux</a>'
+      +'</div>'
+      +'</div>';
+
+    // animations
+    requestAnimationFrame(()=>{document.getElementById('evFill').style.width=pct+'%';});
+    const pctEl=document.getElementById('evPct');let cur=0;
+    const t0=performance.now();
+    (function count(t){
+      const k=Math.min(1,(t-t0)/1400);
+      cur=Math.round(pct*(k<1?(1-Math.pow(1-k,3)):1));
+      pctEl.textContent=cur+'%';
+      if(k<1)requestAnimationFrame(count);
+    })(t0);
+    document.getElementById('evStamp').classList.add('slam');
+    document.getElementById('evRetry').addEventListener('click',intro);
+  }
+
+  intro();
+})();
+
+/* ---------------- POLISH : intro / progress / scrollspy / menu ---------------- */
+(function(){
+  // --- écran d'intro ---
+  const intro=document.getElementById('intro');
+  const introStat=document.getElementById('introStat');
+  if(intro){
+    const steps=['Initialisation…','Connexion aux archives…','Détection de signal…','Accès accordé.'];
+    let si=0;
+    const it=setInterval(()=>{si++;if(introStat&&steps[si])introStat.textContent=steps[si];if(si>=steps.length-1)clearInterval(it);},520);
+    const close=()=>{intro.classList.add('gone');clearInterval(it);};
+    setTimeout(close,2400);
+    intro.addEventListener('click',close);
+  }
+
+  // --- barre de progression ---
+  const prog=document.getElementById('scrollProg');
+  function onScroll(){
+    if(!prog)return;
+    const h=document.documentElement.scrollHeight-window.innerHeight;
+    prog.style.width=(h>0?(window.scrollY/h*100):0)+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  // --- scrollspy nav ---
+  const navLinks=Array.from(document.querySelectorAll('nav.links a'));
+  const ids=navLinks.map(a=>a.getAttribute('href').slice(1));
+  const secs=ids.map(id=>document.getElementById(id)).filter(Boolean);
+  const spy=new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id));
+      }
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(s=>spy.observe(s));
+
+  // --- menu mobile ---
+  const toggle=document.getElementById('navToggle');
+  const menu=document.getElementById('mobileMenu');
+  if(toggle&&menu){
+    const closeMenu=()=>{menu.classList.remove('open');toggle.classList.remove('open');document.body.style.overflow='';};
+    toggle.addEventListener('click',()=>{
+      const open=menu.classList.toggle('open');
+      toggle.classList.toggle('open',open);
+      document.body.style.overflow=open?'hidden':'';
+    });
+    menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+  }
+})();
+
+</script>
+</body>
+</html>
